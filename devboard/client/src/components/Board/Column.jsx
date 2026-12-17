@@ -123,6 +123,25 @@ const Column = ({
     });
   };
 
+  const allTasksSelected =
+    tasks.length > 0 && tasks.every((task) => selectedIds.has(task._id));
+
+  const toggleAllTasks = () => {
+    setSelectedIds((prev) =>
+      tasks.length > 0 && tasks.every((task) => prev.has(task._id))
+        ? new Set()
+        : new Set(tasks.map((task) => task._id)),
+    );
+  };
+
+  useEffect(() => {
+    const visibleIds = new Set(tasks.map((task) => task._id));
+    setSelectedIds((prev) => {
+      const next = new Set([...prev].filter((id) => visibleIds.has(id)));
+      return next.size === prev.size ? prev : next;
+    });
+  }, [tasks]);
+
   const handleMoveTo = async (target) => {
     const idsToMove = [...selectedIds];
 
@@ -321,15 +340,27 @@ const Column = ({
           </button>
 
           {selectionMode ? (
-            <div className="flex items-center gap-1.5">
-              <button
-                type="button"
-                onClick={toggleSelectionMode}
-                className="text-[11px] font-mono-code text-blue-600 hover:underline font-medium"
-              >
-                Done
-              </button>
-              <div className="flex flex-col gap-2">
+            <div className="flex min-w-0 flex-col gap-2">
+              <div className="flex flex-wrap items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={toggleSelectionMode}
+                  className="text-[11px] font-mono-code text-blue-600 hover:underline font-medium"
+                >
+                  Done
+                </button>
+                {tasks.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={toggleAllTasks}
+                    aria-label={allTasksSelected ? "Clear task selection" : "Select all visible tasks"}
+                    className="text-[11px] font-mono-code text-zinc-600 hover:text-zinc-900 hover:underline font-medium focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-500 rounded"
+                  >
+                    {allTasksSelected ? "Clear" : "Select all"}
+                  </button>
+                )}
+              </div>
+              <div className="flex min-w-0 flex-col gap-2">
                    <select
                 defaultValue=""
                 onChange={(e) => handleMoveTo(e.target.value)}
@@ -353,7 +384,7 @@ const Column = ({
 
               <form
                 onSubmit={handleBatchTag}
-                className="flex items-center gap-2"
+                className="flex flex-wrap items-center gap-2"
               >
                 <input
                   type="text"
